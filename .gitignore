@@ -15,3 +15,6 @@ catboost_info/
 *.db
 reports/runtime-*
 reports/screenshots/
+reports/*
+!reports/reference/
+!reports/reference/**

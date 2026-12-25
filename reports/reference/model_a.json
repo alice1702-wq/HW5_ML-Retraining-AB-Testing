@@ -1,0 +1,24 @@
+{
+  "version": "1",
+  "run_id": "d5e006e7496e436cbcd7767d7b3207aa",
+  "validation": {
+    "n": 134,
+    "accuracy": 0.7910447761194029,
+    "precision": 0.7346938775510204,
+    "recall": 0.7058823529411765,
+    "f1": 0.72,
+    "roc_auc": 0.8362863217576187,
+    "confusion_matrix": [
+      [
+        70,
+        13
+      ],
+      [
+        15,
+        36
+      ]
+    ]
+  },
+  "stage": "Production",
+  "registry_predictions_match": true
+}

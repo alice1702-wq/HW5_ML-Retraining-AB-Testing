@@ -1,0 +1,6 @@
+model_id,Model,Accuracy,AUC,Recall,Prec.,F1,Kappa,MCC,TT (Sec)
+lightgbm,Light Gradient Boosting Machine,0.818,0.8367,0.7132,0.756,0.7333,0.5954,0.5966,0.04
+rf,Random Forest Classifier,0.8099,0.8311,0.6744,0.7583,0.7135,0.5719,0.5745,0.1233
+catboost,CatBoost Classifier,0.8126,0.8586,0.6512,0.7787,0.7092,0.5725,0.5775,0.3
+gbc,Gradient Boosting Classifier,0.7963,0.8301,0.6589,0.7341,0.694,0.542,0.5442,0.0733
+lr,Logistic Regression,0.7962,0.8556,0.6434,0.7415,0.6882,0.5381,0.5417,0.6367

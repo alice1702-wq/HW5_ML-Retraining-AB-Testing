@@ -1,0 +1,37 @@
+{
+  "seed": 42,
+  "source_sha256": "7d118fef8b6ccf7f81111877bc388536f7b1e498a655e3d649d19aaa010e9f6f",
+  "splits": {
+    "train": {
+      "n": 311,
+      "survived_rate": 0.38263665594855306,
+      "third_class_rate": 0.5659163987138264
+    },
+    "new": {
+      "n": 267,
+      "survived_rate": 0.3857677902621723,
+      "third_class_rate": 0.5468164794007491
+    },
+    "validation": {
+      "n": 134,
+      "survived_rate": 0.3805970149253731,
+      "third_class_rate": 0.5149253731343284
+    },
+    "ab": {
+      "n": 179,
+      "survived_rate": 0.3854748603351955,
+      "third_class_rate": 0.5586592178770949
+    },
+    "control": {
+      "n": 150,
+      "survived_rate": 0.36666666666666664,
+      "third_class_rate": 0.54
+    },
+    "drift": {
+      "n": 150,
+      "survived_rate": 0.2866666666666667,
+      "third_class_rate": 0.8
+    }
+  },
+  "split_ids_disjoint": true
+}
