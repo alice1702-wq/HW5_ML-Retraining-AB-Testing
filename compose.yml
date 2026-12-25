@@ -1,0 +1,77 @@
+services:
+  mlflow:
+    build: .
+    image: hw5-pipeline:local
+    command: [mlflow, server, --host, 0.0.0.0, --port, "5000", --backend-store-uri, "sqlite:////mlflow/mlflow.db", --serve-artifacts, --artifacts-destination, /mlflow/artifacts]
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - mlflow:/mlflow
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:5000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 36
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+  airflow:
+    image: hw5-pipeline:local
+    command: [/opt/airflow/bin/airflow, standalone]
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      AIRFLOW_HOME: /airflow
+      AIRFLOW__CORE__DAGS_FOLDER: /app/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "False"
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    volumes:
+      - airflow:/airflow
+      - run_data:/app/data
+      - ./reports:/app/reports
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 36
+  job:
+    image: hw5-pipeline:local
+    profiles: ["jobs"]
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      TRAFFIC_TOKEN: ${TRAFFIC_TOKEN:-}
+      AB_URL: http://flask:8000
+    volumes:
+      - run_data:/app/data
+      - ./reports:/app/reports
+    depends_on:
+      mlflow:
+        condition: service_healthy
+  flask:
+    image: hw5-pipeline:local
+    profiles: ["ab"]
+    command: [python, -m, api.app]
+    environment:
+      FLASK_HOST: 0.0.0.0
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      TRAFFIC_TOKEN: ${TRAFFIC_TOKEN:-}
+    volumes:
+      - run_data:/app/data
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 36
+volumes:
+  mlflow:
+  airflow:
+  run_data:

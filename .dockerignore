@@ -1,0 +1,11 @@
+.git
+.venv
+.airflow-venv
+.python
+.cache
+.runtime
+.env
+data
+reports
+__pycache__
+.pytest_cache

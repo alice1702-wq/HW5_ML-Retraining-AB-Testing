@@ -1,0 +1,17 @@
+.env
+.venv/
+.airflow-venv/
+.python/
+.cache/
+.runtime/
+data/
+__pycache__/
+.pytest_cache/
+*.pyc
+logs.log
+mlruns/
+catboost_info/
+*.sqlite
+*.db
+reports/runtime-*
+reports/screenshots/
