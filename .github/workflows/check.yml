@@ -1,0 +1,59 @@
+name: Reproducible ML retraining and A/B
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # Локальный эфемерный токен только в CI, не секрет пользователя.
+      TRAFFIC_TOKEN: ci-ephemeral-traffic-token
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate compose and run pipeline
+        run: bash scripts/run_compose.sh
+      - name: Inspect services
+        if: always()
+        run: |
+          docker compose --profile ab ps -a
+          docker compose logs --tail=80 mlflow airflow flask || true
+      - name: Capture actual service screenshots
+        continue-on-error: true
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+          export AIRFLOW_PASSWORD="$(docker compose exec -T airflow cat /airflow/standalone_admin_password.txt)"
+          python - <<'PY'
+          from pathlib import Path
+          import os
+          from playwright.sync_api import sync_playwright
+          out=Path("reports/screenshots"); out.mkdir(parents=True,exist_ok=True)
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(headless=True)
+              page=browser.new_page(viewport={"width":1600,"height":1000},device_scale_factor=1.5)
+              def capture(url,name):
+                  page.goto(url,wait_until="domcontentloaded")
+                  page.wait_for_timeout(2000)
+                  page.screenshot(path=str(out/name),full_page=False)
+              capture("http://127.0.0.1:5000","mlflow_tracking.png")
+              capture("http://127.0.0.1:5000/#/models/titanic-survival","mlflow_registry.png")
+              capture("http://127.0.0.1:8000/health","flask_health.png")
+              capture("http://127.0.0.1:8000/metrics?experiment=main","flask_metrics.png")
+              page.goto("http://127.0.0.1:8080")
+              if page.locator('input[name="username"]').count():
+                  page.locator('input[name="username"]').fill("admin")
+                  page.locator('input[name="password"]').fill(os.environ["AIRFLOW_PASSWORD"])
+                  page.locator('input[type="submit"],button[type="submit"]').first.click()
+              capture("http://127.0.0.1:8080/dags/titanic_retraining/grid","airflow_grid.png")
+              browser.close()
+          PY
+      - name: Upload experiment reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hw5-evidence
+          path: reports/
+      - name: Stop services
+        if: always()
+        run: docker compose --profile ab down -v
