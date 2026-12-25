@@ -2,6 +2,8 @@
 
 Учебный проект по MLOps, продолжение [ДЗ №4](https://github.com/alice1702-wq/HW4_ML-Monitoring). Цель — автоматически обнаружить изменение распределения данных, обучить модель-кандидат и проверить, стоит ли заменять исходную модель.
 
+[![CI](https://github.com/alice1702-wq/HW5_ML-Retraining-AB-Testing/actions/workflows/check.yml/badge.svg)](https://github.com/alice1702-wq/HW5_ML-Retraining-AB-Testing/actions/runs/51803788546)
+
 ## Стек
 
 Python 3.11 · Airflow 2.10.5 · PyCaret 3.3.2 · MLflow 2.16.2 · Flask · Docker Compose · Poetry.
@@ -91,7 +93,7 @@ bash scripts/run_compose.sh
 - MLflow: http://localhost:5000
 - Flask: http://localhost:8000/health
 
-Airflow хранит локальный пароль в `standalone_admin_password.txt` внутри своего контейнера; получить его можно командой `docker compose exec airflow cat /airflow/standalone_admin_password.txt`. Сервисы слушают только localhost на стороне хоста. Скрипт запускает обе ветки, основной A/B, тесты и сохраняет результаты в `reports/`. GitHub Actions выполняет тот же запуск.
+Airflow хранит локальный пароль в `standalone_admin_password.txt` внутри своего контейнера; получить его можно командой `docker compose exec airflow cat /airflow/standalone_admin_password.txt`. Сервисы слушают только localhost на стороне хоста. Скрипт запускает обе ветки, основной A/B, тесты и сохраняет результаты в `reports/`. [GitHub Actions: успешный сквозной Docker-прогон](https://github.com/alice1702-wq/HW5_ML-Retraining-AB-Testing/actions/runs/51803788546). Проверены обе ветки, AutoML, Registry, A/B и пять тестов. Контейнеры Airflow, MLflow и Flask имели статус `healthy`. Дополнительный CI-скриншот не создался из-за неподдерживаемой версии Ubuntu в Playwright; снимки интерфейсов для презентации сделаны во время отдельного нативного запуска.
 
 По окончании: `docker compose --profile ab down`. Для повторного **нового** эксперимента требуется отдельный чистый checkout и новые Docker volumes; не перезаписывайте результаты основного эксперимента.
 
